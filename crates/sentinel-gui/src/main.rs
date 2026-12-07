@@ -428,7 +428,7 @@ fn main() -> eframe::Result<()> {
         viewport: egui::ViewportBuilder::default()
             .with_title("Soban")
             .with_inner_size([1240.0, 800.0])
-            .with_min_inner_size([980.0, 640.0]),
+            .with_min_inner_size([640.0, 420.0]),
         ..Default::default()
     };
 
@@ -1448,7 +1448,7 @@ impl SentinelApp {
 
     fn nav_button(&mut self, ui: &mut egui::Ui, page: Page, label: &str) {
         let selected = self.page == page;
-        let desired = egui::vec2(210.0, 50.0);
+        let desired = egui::vec2(ui.available_width().max(1.0), 44.0);
         let (rect, response) = ui.allocate_exact_size(desired, egui::Sense::click());
 
         let fill = if selected {
@@ -1519,7 +1519,8 @@ impl SentinelApp {
                 );
             });
         });
-        ui.add_space(28.0);
+        ui.add_space(18.0);
+        ui.label(egui::RichText::new("SECURITY CENTER").size(10.0).strong().color(ui.visuals().weak_text_color()));
 
         self.nav_button(ui, Page::Dashboard, "Dashboard");
         self.nav_button(ui, Page::Scan, "Scan");
@@ -1554,13 +1555,21 @@ impl SentinelApp {
         let service_running = self.service_state.contains("Running");
         let realtime_running = service_running && self.protection_snapshot.realtime_file_monitor;
         let realtime_changing = self.pending_realtime_target.is_some();
+        ui.horizontal_wrapped(|ui| {
+            if fluent_button(ui, "Scan now", false).clicked() { self.page = Page::Scan; }
+            if fluent_button(ui, "Protection settings", false).clicked() { self.page = Page::Settings; }
+            if fluent_button(ui, "View quarantine", false).clicked() { self.page = Page::Quarantine; }
+        });
+        ui.add_space(6.0);
 
         egui::Frame::new()
             .fill(ui.visuals().faint_bg_color)
-            .corner_radius(12.0)
-            .inner_margin(20.0)
+            .stroke(egui::Stroke::new(1.0, if realtime_running { GOOD } else { WARN }))
+            .corner_radius(14.0)
+            .inner_margin(18.0)
             .show(ui, |ui| {
-                ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                     ui.label(
                         egui::RichText::new(if realtime_running { "✓" } else { "!" })
                             .size(36.0)
@@ -1589,7 +1598,9 @@ impl SentinelApp {
                         );
                     });
 
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    });
+                    ui.separator();
+                    ui.horizontal_wrapped(|ui| {
                         if realtime_changing {
                             ui.spinner();
                             ui.label(
@@ -1729,7 +1740,7 @@ impl SentinelApp {
                             self.cpu_usage,
                             format!("{:.0}% total system", self.cpu_usage),
                             format!(
-                                "Sentinel: {:.1}% CPU • {} process{}",
+                                "Soban: {:.1}% CPU • {} process{}",
                                 self.sentinel_cpu_usage,
                                 self.sentinel_process_count,
                                 if self.sentinel_process_count == 1 {
@@ -1749,7 +1760,7 @@ impl SentinelApp {
                             "{:.1} / {:.1} GB system",
                             self.memory_used_gb, self.memory_total_gb
                         ),
-                        format!("Sentinel: {:.1} MB RAM", self.sentinel_memory_mb),
+                        format!("Soban: {:.1} MB RAM", self.sentinel_memory_mb),
                         egui::Color32::from_rgb(177, 113, 255),
                     ),
                 };
@@ -2306,13 +2317,13 @@ impl SentinelApp {
             ui,
             Page::Settings,
             "Settings",
-            "Customize Sentinel appearance, protection engines and detection behavior.",
+            "Customize Soban appearance, protection engines and detection behavior.",
         );
 
         settings_card(ui, "Appearance & skins", |ui| {
             ui.label(
                 egui::RichText::new(
-                    "Switch the entire Sentinel presentation layer instantly. Imported JSON skins are stored per user.",
+                    "Switch the entire Soban presentation layer instantly. Imported JSON skins are stored per user.",
                 )
                 .color(ui.visuals().weak_text_color()),
             );
@@ -3256,17 +3267,42 @@ impl eframe::App for SentinelApp {
             ctx.request_repaint_after(Duration::from_millis(900));
         }
 
+        let current_zoom = ctx.zoom_factor();
+        let viewport = ctx.input(|i| i.screen_rect().size()) * current_zoom;
+        let target_zoom = (viewport.x / 1100.0).min(viewport.y / 720.0).clamp(0.72, 1.0);
+        if (current_zoom - target_zoom).abs() > 0.025 {
+            ctx.set_zoom_factor(target_zoom);
+        }
+        let compact = viewport.x < 900.0;
         let visuals = ctx.style().visuals.clone();
 
+        if compact {
+            egui::TopBottomPanel::top("compact_navigation")
+                .resizable(false)
+                .frame(egui::Frame::new().fill(visuals.extreme_bg_color).inner_margin(10.0))
+                .show(ctx, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(egui::RichText::new("SOBAN").size(20.0).strong().color(ui.visuals().hyperlink_color));
+                        for (page, label) in [
+                            (Page::Dashboard, "Home"), (Page::Scan, "Scan"),
+                            (Page::Quarantine, "Quarantine"), (Page::History, "History"),
+                            (Page::Settings, "Settings"), (Page::About, "About"),
+                        ] {
+                            ui.selectable_value(&mut self.page, page, label);
+                        }
+                    });
+                });
+        } else {
         egui::SidePanel::left("sidebar")
             .resizable(false)
-            .exact_width(250.0)
+            .exact_width((viewport.x / current_zoom * 0.19).clamp(190.0, 242.0))
             .frame(
                 egui::Frame::new()
                     .fill(visuals.extreme_bg_color)
                     .inner_margin(16.0),
             )
-            .show(ctx, |ui| self.sidebar(ui));
+            .show(ctx, |ui| { egui::ScrollArea::vertical().id_salt("sidebar_scroll").show(ui, |ui| self.sidebar(ui)); });
+        }
 
         egui::TopBottomPanel::bottom("status")
             .resizable(false)
@@ -3306,16 +3342,16 @@ impl eframe::App for SentinelApp {
             .frame(
                 egui::Frame::new()
                     .fill(visuals.panel_fill)
-                    .inner_margin(egui::Margin::same(28)),
+                    .inner_margin(egui::Margin::same(if compact { 12 } else { 22 })),
             )
-            .show(ctx, |ui| match self.page {
+            .show(ctx, |ui| { egui::ScrollArea::vertical().id_salt(("main_page", self.page as u8)).auto_shrink([false, false]).show(ui, |ui| match self.page {
                 Page::Dashboard => self.dashboard(ui),
                 Page::Scan => self.scan_page(ui),
                 Page::Quarantine => self.quarantine_page(ui),
                 Page::History => self.history_page(ui),
                 Page::Settings => self.settings_page(ui),
                 Page::About => self.about_page(ui),
-            });
+            }); });
 
         self.report_window(ctx);
         self.self_test_window(ctx);
@@ -3346,41 +3382,16 @@ fn collect_scan_targets(target: &Path, cancel: &AtomicBool) -> Vec<PathBuf> {
 }
 
 fn page_header(ui: &mut egui::Ui, page: Page, title: &str, subtitle: &str) {
-    let width = ui.available_width().max(240.0);
-    let header_height = 62.0;
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, header_height), egui::Sense::hover());
-
-    let icon_rect = egui::Rect::from_center_size(
-        egui::pos2(rect.left() + 25.0, rect.top() + 25.0),
-        egui::vec2(44.0, 44.0),
-    );
-
-    ui.painter()
-        .rect_filled(icon_rect, 11.0, ui.visuals().widgets.active.bg_fill);
-    draw_page_icon(
-        ui.painter(),
-        page,
-        icon_rect.shrink(10.0),
-        ui.visuals().hyperlink_color,
-    );
-
-    let text_left = icon_rect.right() + 14.0;
-    ui.painter().text(
-        egui::pos2(text_left, rect.top() + 8.0),
-        egui::Align2::LEFT_TOP,
-        title,
-        egui::FontId::proportional(30.0),
-        ui.visuals().text_color(),
-    );
-    ui.painter().text(
-        egui::pos2(text_left, rect.top() + 43.0),
-        egui::Align2::LEFT_TOP,
-        subtitle,
-        egui::FontId::proportional(13.0),
-        ui.visuals().weak_text_color(),
-    );
-
-    ui.add_space(10.0);
+    ui.horizontal(|ui| {
+        let (response, painter) = ui.allocate_painter(egui::vec2(44.0, 44.0), egui::Sense::hover());
+        painter.rect_filled(response.rect, 11.0, ui.visuals().widgets.active.bg_fill);
+        draw_page_icon(&painter, page, response.rect.shrink(10.0), ui.visuals().hyperlink_color);
+        ui.vertical(|ui| {
+            ui.label(egui::RichText::new(title).size(if ui.available_width() < 350.0 { 22.0 } else { 28.0 }).strong());
+            ui.label(egui::RichText::new(subtitle).size(13.0).color(ui.visuals().weak_text_color()));
+        });
+    });
+    ui.add_space(8.0);
 }
 
 fn draw_page_icon(painter: &egui::Painter, page: Page, rect: egui::Rect, color: egui::Color32) {
@@ -3482,7 +3493,7 @@ fn metric_card(ui: &mut egui::Ui, title: &str, value: usize, color: egui::Color3
         .corner_radius(10.0)
         .inner_margin(16.0)
         .show(ui, |ui| {
-            ui.set_min_width(125.0);
+            ui.set_min_width(ui.available_width().min(104.0).max(0.0));
             ui.label(
                 egui::RichText::new(value.to_string())
                     .size(25.0)
@@ -3604,6 +3615,7 @@ fn settings_card(ui: &mut egui::Ui, title: &str, add_contents: impl FnOnce(&mut 
         .corner_radius(10.0)
         .inner_margin(18.0)
         .show(ui, |ui| {
+            ui.set_min_width(ui.available_width().max(0.0));
             ui.label(egui::RichText::new(title).size(16.0).strong());
             ui.add_space(7.0);
             add_contents(ui);
