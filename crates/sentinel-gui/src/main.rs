@@ -1520,7 +1520,12 @@ impl SentinelApp {
             });
         });
         ui.add_space(18.0);
-        ui.label(egui::RichText::new("SECURITY CENTER").size(10.0).strong().color(ui.visuals().weak_text_color()));
+        ui.label(
+            egui::RichText::new("SECURITY CENTER")
+                .size(10.0)
+                .strong()
+                .color(ui.visuals().weak_text_color()),
+        );
 
         self.nav_button(ui, Page::Dashboard, "Dashboard");
         self.nav_button(ui, Page::Scan, "Scan");
@@ -1556,48 +1561,56 @@ impl SentinelApp {
         let realtime_running = service_running && self.protection_snapshot.realtime_file_monitor;
         let realtime_changing = self.pending_realtime_target.is_some();
         ui.horizontal_wrapped(|ui| {
-            if fluent_button(ui, "Scan now", false).clicked() { self.page = Page::Scan; }
-            if fluent_button(ui, "Protection settings", false).clicked() { self.page = Page::Settings; }
-            if fluent_button(ui, "View quarantine", false).clicked() { self.page = Page::Quarantine; }
+            if fluent_button(ui, "Scan now", false).clicked() {
+                self.page = Page::Scan;
+            }
+            if fluent_button(ui, "Protection settings", false).clicked() {
+                self.page = Page::Settings;
+            }
+            if fluent_button(ui, "View quarantine", false).clicked() {
+                self.page = Page::Quarantine;
+            }
         });
         ui.add_space(6.0);
 
         egui::Frame::new()
             .fill(ui.visuals().faint_bg_color)
-            .stroke(egui::Stroke::new(1.0, if realtime_running { GOOD } else { WARN }))
+            .stroke(egui::Stroke::new(
+                1.0,
+                if realtime_running { GOOD } else { WARN },
+            ))
             .corner_radius(14.0)
             .inner_margin(18.0)
             .show(ui, |ui| {
                 ui.vertical(|ui| {
                     ui.horizontal_wrapped(|ui| {
-                    ui.label(
-                        egui::RichText::new(if realtime_running { "✓" } else { "!" })
-                            .size(36.0)
-                            .color(if realtime_running { GOOD } else { WARN }),
-                    );
-                    ui.vertical(|ui| {
                         ui.label(
-                            egui::RichText::new(if realtime_changing {
-                                "Real-time protection is changing"
-                            } else if realtime_running {
-                                "Real-time protection is on"
-                            } else if service_running {
-                                "Real-time protection is off"
-                            } else {
-                                "Real-time protection needs attention"
-                            })
-                            .size(21.0)
-                            .strong(),
+                            egui::RichText::new(if realtime_running { "✓" } else { "!" })
+                                .size(36.0)
+                                .color(if realtime_running { GOOD } else { WARN }),
                         );
-                        ui.label(
-                            egui::RichText::new(format!(
-                                "Windows protection service: {}",
-                                self.service_state
-                            ))
-                            .color(ui.visuals().weak_text_color()),
-                        );
-                    });
-
+                        ui.vertical(|ui| {
+                            ui.label(
+                                egui::RichText::new(if realtime_changing {
+                                    "Real-time protection is changing"
+                                } else if realtime_running {
+                                    "Real-time protection is on"
+                                } else if service_running {
+                                    "Real-time protection is off"
+                                } else {
+                                    "Real-time protection needs attention"
+                                })
+                                .size(21.0)
+                                .strong(),
+                            );
+                            ui.label(
+                                egui::RichText::new(format!(
+                                    "Windows protection service: {}",
+                                    self.service_state
+                                ))
+                                .color(ui.visuals().weak_text_color()),
+                            );
+                        });
                     });
                     ui.separator();
                     ui.horizontal_wrapped(|ui| {
@@ -3269,7 +3282,9 @@ impl eframe::App for SentinelApp {
 
         let current_zoom = ctx.zoom_factor();
         let viewport = ctx.input(|i| i.screen_rect().size()) * current_zoom;
-        let target_zoom = (viewport.x / 1100.0).min(viewport.y / 720.0).clamp(0.72, 1.0);
+        let target_zoom = (viewport.x / 1100.0)
+            .min(viewport.y / 720.0)
+            .clamp(0.72, 1.0);
         if (current_zoom - target_zoom).abs() > 0.025 {
             ctx.set_zoom_factor(target_zoom);
         }
@@ -3279,29 +3294,45 @@ impl eframe::App for SentinelApp {
         if compact {
             egui::TopBottomPanel::top("compact_navigation")
                 .resizable(false)
-                .frame(egui::Frame::new().fill(visuals.extreme_bg_color).inner_margin(10.0))
+                .frame(
+                    egui::Frame::new()
+                        .fill(visuals.extreme_bg_color)
+                        .inner_margin(10.0),
+                )
                 .show(ctx, |ui| {
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(egui::RichText::new("SOBAN").size(20.0).strong().color(ui.visuals().hyperlink_color));
+                        ui.label(
+                            egui::RichText::new("SOBAN")
+                                .size(20.0)
+                                .strong()
+                                .color(ui.visuals().hyperlink_color),
+                        );
                         for (page, label) in [
-                            (Page::Dashboard, "Home"), (Page::Scan, "Scan"),
-                            (Page::Quarantine, "Quarantine"), (Page::History, "History"),
-                            (Page::Settings, "Settings"), (Page::About, "About"),
+                            (Page::Dashboard, "Home"),
+                            (Page::Scan, "Scan"),
+                            (Page::Quarantine, "Quarantine"),
+                            (Page::History, "History"),
+                            (Page::Settings, "Settings"),
+                            (Page::About, "About"),
                         ] {
                             ui.selectable_value(&mut self.page, page, label);
                         }
                     });
                 });
         } else {
-        egui::SidePanel::left("sidebar")
-            .resizable(false)
-            .exact_width((viewport.x / current_zoom * 0.19).clamp(190.0, 242.0))
-            .frame(
-                egui::Frame::new()
-                    .fill(visuals.extreme_bg_color)
-                    .inner_margin(16.0),
-            )
-            .show(ctx, |ui| { egui::ScrollArea::vertical().id_salt("sidebar_scroll").show(ui, |ui| self.sidebar(ui)); });
+            egui::SidePanel::left("sidebar")
+                .resizable(false)
+                .exact_width((viewport.x / current_zoom * 0.19).clamp(190.0, 242.0))
+                .frame(
+                    egui::Frame::new()
+                        .fill(visuals.extreme_bg_color)
+                        .inner_margin(16.0),
+                )
+                .show(ctx, |ui| {
+                    egui::ScrollArea::vertical()
+                        .id_salt("sidebar_scroll")
+                        .show(ui, |ui| self.sidebar(ui));
+                });
         }
 
         egui::TopBottomPanel::bottom("status")
@@ -3344,14 +3375,19 @@ impl eframe::App for SentinelApp {
                     .fill(visuals.panel_fill)
                     .inner_margin(egui::Margin::same(if compact { 12 } else { 22 })),
             )
-            .show(ctx, |ui| { egui::ScrollArea::vertical().id_salt(("main_page", self.page as u8)).auto_shrink([false, false]).show(ui, |ui| match self.page {
-                Page::Dashboard => self.dashboard(ui),
-                Page::Scan => self.scan_page(ui),
-                Page::Quarantine => self.quarantine_page(ui),
-                Page::History => self.history_page(ui),
-                Page::Settings => self.settings_page(ui),
-                Page::About => self.about_page(ui),
-            }); });
+            .show(ctx, |ui| {
+                egui::ScrollArea::vertical()
+                    .id_salt(("main_page", self.page as u8))
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| match self.page {
+                        Page::Dashboard => self.dashboard(ui),
+                        Page::Scan => self.scan_page(ui),
+                        Page::Quarantine => self.quarantine_page(ui),
+                        Page::History => self.history_page(ui),
+                        Page::Settings => self.settings_page(ui),
+                        Page::About => self.about_page(ui),
+                    });
+            });
 
         self.report_window(ctx);
         self.self_test_window(ctx);
@@ -3385,10 +3421,27 @@ fn page_header(ui: &mut egui::Ui, page: Page, title: &str, subtitle: &str) {
     ui.horizontal(|ui| {
         let (response, painter) = ui.allocate_painter(egui::vec2(44.0, 44.0), egui::Sense::hover());
         painter.rect_filled(response.rect, 11.0, ui.visuals().widgets.active.bg_fill);
-        draw_page_icon(&painter, page, response.rect.shrink(10.0), ui.visuals().hyperlink_color);
+        draw_page_icon(
+            &painter,
+            page,
+            response.rect.shrink(10.0),
+            ui.visuals().hyperlink_color,
+        );
         ui.vertical(|ui| {
-            ui.label(egui::RichText::new(title).size(if ui.available_width() < 350.0 { 22.0 } else { 28.0 }).strong());
-            ui.label(egui::RichText::new(subtitle).size(13.0).color(ui.visuals().weak_text_color()));
+            ui.label(
+                egui::RichText::new(title)
+                    .size(if ui.available_width() < 350.0 {
+                        22.0
+                    } else {
+                        28.0
+                    })
+                    .strong(),
+            );
+            ui.label(
+                egui::RichText::new(subtitle)
+                    .size(13.0)
+                    .color(ui.visuals().weak_text_color()),
+            );
         });
     });
     ui.add_space(8.0);
