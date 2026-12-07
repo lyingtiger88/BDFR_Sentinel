@@ -22,7 +22,9 @@ impl MobileScanner {
         }
         anyhow::ensure!(hashes.has_definitions(), "No hash definitions loaded");
         registry.register(hashes);
-        Ok(Self { scanner: FileScanner::new(config, registry) })
+        Ok(Self {
+            scanner: FileScanner::new(config, registry),
+        })
     }
 
     pub fn scan(&self, label: &str, bytes: &[u8]) -> Result<ScanReport> {

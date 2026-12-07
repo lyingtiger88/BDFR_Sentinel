@@ -134,7 +134,10 @@ impl FileScanner {
         let detections = self.scan_bytes_recursive(data, 0, label.to_owned())?;
         Ok(ScanReport {
             path: label.to_owned(),
-            metadata: FileMetadata { size: data.len() as u64, sha256: hex_sha256(data) },
+            metadata: FileMetadata {
+                size: data.len() as u64,
+                sha256: hex_sha256(data),
+            },
             verdict: self.config.policy.evaluate(detections),
         })
     }
@@ -320,7 +323,9 @@ mod tests {
         let mut registry = EngineRegistry::new();
         registry.register(TestEngine);
         let scanner = FileScanner::new(ScannerConfig::default(), registry);
-        let report = scanner.scan_buffer("selected.apk", b"hello EVIL world").unwrap();
+        let report = scanner
+            .scan_buffer("selected.apk", b"hello EVIL world")
+            .unwrap();
         assert_eq!(report.verdict.level, ThreatLevel::Malicious);
         assert_eq!(report.metadata.size, 16);
     }
