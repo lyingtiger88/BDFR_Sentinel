@@ -3807,9 +3807,7 @@ fn scan_and_send(
 
             if auto_quarantine && malicious {
                 if let Some(store) = quarantine {
-                    if let Err(err) =
-                        store.quarantine_file(path, "malware detected by Soban GUI")
-                    {
+                    if let Err(err) = store.quarantine_file(path, "malware detected by Soban GUI") {
                         let _ = tx.send(WorkerMessage::Error(format!(
                             "Quarantine failed for {}: {err}",
                             path.display()
