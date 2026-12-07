@@ -1,0 +1,57 @@
+name: Android ARM64 Build
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "mobile/**"
+      - "crates/soban-mobile-core/**"
+      - "crates/sentinel-core/**"
+      - "crates/sentinel-definitions/**"
+      - "crates/sentinel-pe/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/android.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "mobile/**"
+      - "crates/soban-mobile-core/**"
+      - "crates/sentinel-core/**"
+      - "crates/sentinel-definitions/**"
+      - "crates/sentinel-pe/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/android.yml"
+permissions:
+  contents: read
+jobs:
+  android-arm64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+      - name: Configure NDK
+        run: echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Build Rust JNI library
+        run: cargo ndk -t arm64-v8a -o mobile/app/src/main/jniLibs build -p soban-mobile-core --release
+      - name: Build Android APK
+        working-directory: mobile
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soban-android-arm64-debug
+          path: mobile/app/build/outputs/apk/debug/*.apk
