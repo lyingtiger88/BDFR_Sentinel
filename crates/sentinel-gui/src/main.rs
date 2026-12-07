@@ -1576,7 +1576,7 @@ impl SentinelApp {
         egui::Frame::new()
             .fill(ui.visuals().faint_bg_color)
             .stroke(egui::Stroke::new(
-                1.0,
+                1.0_f32,
                 if realtime_running { GOOD } else { WARN },
             ))
             .corner_radius(14.0)
@@ -3546,7 +3546,7 @@ fn metric_card(ui: &mut egui::Ui, title: &str, value: usize, color: egui::Color3
         .corner_radius(10.0)
         .inner_margin(16.0)
         .show(ui, |ui| {
-            ui.set_min_width(ui.available_width().min(104.0).max(0.0));
+            ui.set_min_width(ui.available_width().clamp(0.0, 104.0));
             ui.label(
                 egui::RichText::new(value.to_string())
                     .size(25.0)
