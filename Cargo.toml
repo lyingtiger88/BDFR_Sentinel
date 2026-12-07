@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/sentinel-core",
+    "crates/soban-mobile-core",
     "crates/sentinel-realtime",
     "crates/sentinel-quarantine",
     "crates/sentinel-updater",

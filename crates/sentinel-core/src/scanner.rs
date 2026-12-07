@@ -122,6 +122,23 @@ impl FileScanner {
         Ok(report)
     }
 
+    /// Scan a caller-owned buffer, including Android document-provider content.
+    /// No filesystem permission or temporary file is needed.
+    pub fn scan_buffer(&self, label: &str, data: &[u8]) -> Result<ScanReport, ScanError> {
+        if data.len() as u64 > self.config.max_file_size {
+            return Err(ScanError::FileTooLarge {
+                actual: data.len() as u64,
+                max: self.config.max_file_size,
+            });
+        }
+        let detections = self.scan_bytes_recursive(data, 0, label.to_owned())?;
+        Ok(ScanReport {
+            path: label.to_owned(),
+            metadata: FileMetadata { size: data.len() as u64, sha256: hex_sha256(data) },
+            verdict: self.config.policy.evaluate(detections),
+        })
+    }
+
     fn scan_bytes_recursive(
         &self,
         data: &[u8],
@@ -296,6 +313,16 @@ mod tests {
                 Ok(Vec::new())
             }
         }
+    }
+
+    #[test]
+    fn buffer_scan_uses_same_detection_policy() {
+        let mut registry = EngineRegistry::new();
+        registry.register(TestEngine);
+        let scanner = FileScanner::new(ScannerConfig::default(), registry);
+        let report = scanner.scan_buffer("selected.apk", b"hello EVIL world").unwrap();
+        assert_eq!(report.verdict.level, ThreatLevel::Malicious);
+        assert_eq!(report.metadata.size, 16);
     }
 
     #[test]

@@ -1,0 +1,16 @@
+[package]
+name = "soban-mobile-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+yara = ["dep:sentinel-yara"]
+
+[dependencies]
+anyhow.workspace = true
+sentinel-core = { path = "../sentinel-core" }
+sentinel-pe = { path = "../sentinel-pe" }
+sentinel-definitions = { path = "../sentinel-definitions" }
+sentinel-yara = { path = "../sentinel-yara", optional = true }
