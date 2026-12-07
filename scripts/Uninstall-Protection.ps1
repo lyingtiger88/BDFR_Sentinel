@@ -23,7 +23,7 @@ $serviceExe = if (Test-Path $installedService) { $installedService } else { $fal
 Write-Host "Stopping minifilter if present..."
 fltmc.exe unload BDFRSentinelFilter 2>$null | Out-Host
 
-Write-Host "Removing BDFR Sentinel network firewall rules..."
+Write-Host "Removing Soban network firewall rules..."
 for ($i = 0; $i -lt 64; $i++) {
     netsh.exe advfirewall firewall delete rule name="BDFR Sentinel Network Block v4-$i" 2>$null | Out-Null
     netsh.exe advfirewall firewall delete rule name="BDFR Sentinel Network Block v6-$i" 2>$null | Out-Null
@@ -31,10 +31,10 @@ for ($i = 0; $i -lt 64; $i++) {
 
 
 if (Test-Path $serviceExe) {
-    Write-Host "Stopping BDFR Sentinel service..."
+    Write-Host "Stopping Soban service..."
     & $serviceExe stop 2>$null
 
-    Write-Host "Removing BDFR Sentinel service..."
+    Write-Host "Removing Soban service..."
     & $serviceExe uninstall 2>$null
 }
 else {
@@ -42,7 +42,7 @@ else {
     sc.exe delete BDFRSentinel 2>$null | Out-Null
 }
 
-$shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\BDFR Sentinel.lnk"
+$shortcut = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\Soban.lnk"
 Remove-Item $shortcut -Force -ErrorAction SilentlyContinue
 
 if (Test-Path $InstallDir) {
@@ -59,4 +59,4 @@ if (-not $KeepData) {
     }
 }
 
-Write-Host "BDFR Sentinel protection components removed."
+Write-Host "Soban protection components removed."

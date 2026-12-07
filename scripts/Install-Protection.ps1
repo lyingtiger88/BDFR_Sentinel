@@ -22,7 +22,7 @@ Assert-Admin
 
 $sourceRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $sourceService = Join-Path $sourceRoot "bdfr-sentinel-service.exe"
-$sourceGui = Join-Path $sourceRoot "bdfr-sentinel-gui.exe"
+$sourceGui = Join-Path $sourceRoot "Soban.exe"
 $sourceCli = Join-Path $sourceRoot "bdfr-sentinel.exe"
 
 if (-not (Test-Path $sourceService)) {
@@ -41,7 +41,7 @@ if ($existingService) {
 Write-Host "Installing application files to $InstallDir ..."
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 Copy-Item $sourceService (Join-Path $InstallDir "bdfr-sentinel-service.exe") -Force
-if (Test-Path $sourceGui) { Copy-Item $sourceGui (Join-Path $InstallDir "bdfr-sentinel-gui.exe") -Force }
+if (Test-Path $sourceGui) { Copy-Item $sourceGui (Join-Path $InstallDir "Soban.exe") -Force }
 if (Test-Path $sourceCli) { Copy-Item $sourceCli (Join-Path $InstallDir "bdfr-sentinel.exe") -Force }
 
 $sourceDefinitions = Join-Path $sourceRoot "Definitions"
@@ -66,20 +66,20 @@ if (Test-Path (Join-Path $InstallDir "Definitions")) {
 }
 
 $serviceExe = Join-Path $InstallDir "bdfr-sentinel-service.exe"
-Write-Host "Installing BDFR Sentinel protection service..."
+Write-Host "Installing Soban protection service..."
 & $serviceExe install
 
-Write-Host "Starting BDFR Sentinel protection service..."
+Write-Host "Starting Soban protection service..."
 & $serviceExe start
 
 $startMenu = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs"
-$shortcutPath = Join-Path $startMenu "BDFR Sentinel.lnk"
-if (Test-Path (Join-Path $InstallDir "bdfr-sentinel-gui.exe")) {
+$shortcutPath = Join-Path $startMenu "Soban.lnk"
+if (Test-Path (Join-Path $InstallDir "Soban.exe")) {
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($shortcutPath)
-    $shortcut.TargetPath = Join-Path $InstallDir "bdfr-sentinel-gui.exe"
+    $shortcut.TargetPath = Join-Path $InstallDir "Soban.exe"
     $shortcut.WorkingDirectory = $InstallDir
-    $shortcut.Description = "BDFR Sentinel Endpoint Security"
+    $shortcut.Description = "Soban Endpoint Security"
     $shortcut.Save()
 }
 
@@ -100,6 +100,6 @@ if (-not $SkipDriver) {
 }
 
 Write-Host ""
-Write-Host "BDFR Sentinel installation complete."
+Write-Host "Soban installation complete."
 Write-Host "Installed path: $InstallDir"
-Write-Host "Open BDFR Sentinel from the Start menu."
+Write-Host "Open Soban from the Start menu."

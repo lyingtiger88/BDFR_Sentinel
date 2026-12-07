@@ -1,7 +1,7 @@
-#define MyAppName "BDFR Sentinel"
+#define MyAppName "Soban"
 #define MyAppVersion "0.1.0"
 #define MyAppPublisher "BDFR"
-#define MyAppExeName "bdfr-sentinel-gui.exe"
+#define MyAppExeName "Soban.exe"
 #define MyServiceExe "bdfr-sentinel-service.exe"
 
 [Setup]
@@ -10,29 +10,29 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\BDFR Sentinel
-DefaultGroupName=BDFR Sentinel
+DefaultGroupName=Soban
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=output
-OutputBaseFilename=BDFR-Sentinel-Setup-x64
+OutputBaseFilename=Soban-Setup-x64
 SetupIconFile=..\assets\sentinel.ico
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayName=BDFR Sentinel
+UninstallDisplayName=Soban
 UninstallDisplayIcon={app}\{#MyAppExeName}
 CloseApplications=yes
 RestartApplications=no
 SetupLogging=yes
 MinVersion=10.0.17763
 VersionInfoCompany=BDFR
-VersionInfoDescription=BDFR Sentinel Endpoint Security Setup
-VersionInfoProductName=BDFR Sentinel
+VersionInfoDescription=Soban Endpoint Security Setup
+VersionInfoProductName=Soban
 
 [Files]
-Source: "..\target\release\bdfr-sentinel-gui.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\target\release\Soban.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\target\release\bdfr-sentinel-service.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\target\release\bdfr-sentinel.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Definitions\*"; DestDir: "{commonappdata}\BDFR\Sentinel\Definitions"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
@@ -48,16 +48,16 @@ Name: "{commonappdata}\BDFR\Sentinel\Definitions"
 Name: "{commonappdata}\BDFR\Sentinel\Quarantine"
 
 [Icons]
-Name: "{autoprograms}\BDFR Sentinel"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
-Name: "{autodesktop}\BDFR Sentinel"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\Soban"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{autodesktop}\Soban"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
 [Run]
-Filename: "{app}\{#MyServiceExe}"; Parameters: "install"; StatusMsg: "Installing BDFR Sentinel protection service..."; Flags: runhidden waituntilterminated
-Filename: "{app}\{#MyServiceExe}"; Parameters: "start"; StatusMsg: "Starting BDFR Sentinel protection service..."; Flags: runhidden waituntilterminated
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch BDFR Sentinel"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyServiceExe}"; Parameters: "install"; StatusMsg: "Installing Soban protection service..."; Flags: runhidden waituntilterminated
+Filename: "{app}\{#MyServiceExe}"; Parameters: "start"; StatusMsg: "Starting Soban protection service..."; Flags: runhidden waituntilterminated
+Filename: "{app}\{#MyAppExeName}"; Description: "Launch Soban"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "{app}\{#MyServiceExe}"; Parameters: "stop"; Flags: runhidden waituntilterminated; RunOnceId: "StopSentinelService"

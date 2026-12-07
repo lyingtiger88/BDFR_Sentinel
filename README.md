@@ -1,6 +1,6 @@
-# BDFR Sentinel
+# Soban — سوبان
 
-BDFR Sentinel is a modular Windows endpoint security platform written primarily in Rust.
+Soban is a modular Windows endpoint security platform written primarily in Rust.
 
 ## Goals
 

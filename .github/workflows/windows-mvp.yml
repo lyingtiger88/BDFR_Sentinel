@@ -197,7 +197,7 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler was not found" }
           & $iscc "installer\BDFR-Sentinel.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
-          if (-not (Test-Path "installer\output\BDFR-Sentinel-Setup-x64.exe")) {
+          if (-not (Test-Path "installer\output\Soban-Setup-x64.exe")) {
             throw "Installer output was not generated"
           }
 
@@ -235,7 +235,7 @@ jobs:
           if (-not $sdk) { throw "Windows SDK SignTool not found." }
           $files = @(
             Get-ChildItem target\release -Filter *.exe -File
-            Get-Item installer\output\BDFR-Sentinel-Setup-x64.exe
+            Get-Item installer\output\Soban-Setup-x64.exe
           )
           if ($files.Count -lt 4) { throw "Expected Sentinel CLI, GUI, service and installer binaries." }
           foreach ($file in $files) {
@@ -253,7 +253,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $setup = (Resolve-Path "installer\output\BDFR-Sentinel-Setup-x64.exe").Path
+          $setup = (Resolve-Path "installer\output\Soban-Setup-x64.exe").Path
           $installLog = Join-Path $env:RUNNER_TEMP "bdfr-sentinel-install.log"
 
           Write-Host "Cleaning stale service state..."
@@ -299,7 +299,7 @@ jobs:
           }
 
           $installDir = Join-Path $env:ProgramFiles "BDFR Sentinel"
-          $gui = Join-Path $installDir "bdfr-sentinel-gui.exe"
+          $gui = Join-Path $installDir "Soban.exe"
           $serviceExe = Join-Path $installDir "bdfr-sentinel-service.exe"
           $cli = Join-Path $installDir "bdfr-sentinel.exe"
           $uninstaller = Join-Path $installDir "unins000.exe"
@@ -359,7 +359,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target\release\bdfr-sentinel.exe dist\bdfr-sentinel.exe
-          Copy-Item target\release\bdfr-sentinel-gui.exe dist\bdfr-sentinel-gui.exe
+          Copy-Item target\release\Soban.exe dist\Soban.exe
           Copy-Item target\release\bdfr-sentinel-service.exe dist\bdfr-sentinel-service.exe
           Copy-Item README.md dist\README.md
           if (Test-Path dist\signing) { Write-Host "Signing evidence already staged in dist." }
@@ -372,14 +372,14 @@ jobs:
           if (Test-Path test-builds\BDFR-Sentinel-Minifilter-x64-UNSIGNED.zip) {
             Copy-Item test-builds\BDFR-Sentinel-Minifilter-x64-UNSIGNED.zip dist\BDFR-Sentinel-Minifilter-x64-UNSIGNED.zip
           }
-          Compress-Archive -Path dist\* -DestinationPath BDFR-Sentinel-Windows-x64.zip -Force
+          Compress-Archive -Path dist\* -DestinationPath Soban-Windows-x64.zip -Force
 
       - uses: actions/upload-artifact@v4
         with:
-          name: BDFR-Sentinel-Windows-x64
+          name: Soban-Windows-x64
           path: |
-            BDFR-Sentinel-Windows-x64.zip
-            installer/output/BDFR-Sentinel-Setup-x64.exe
+            Soban-Windows-x64.zip
+            installer/output/Soban-Setup-x64.exe
           if-no-files-found: error
 
       - name: Publish test build into repository
@@ -387,16 +387,16 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path test-builds | Out-Null
-          Copy-Item BDFR-Sentinel-Windows-x64.zip test-builds\BDFR-Sentinel-Windows-x64.zip -Force
-          Copy-Item installer\output\BDFR-Sentinel-Setup-x64.exe test-builds\BDFR-Sentinel-Setup-x64.exe -Force
+          Copy-Item Soban-Windows-x64.zip test-builds\Soban-Windows-x64.zip -Force
+          Copy-Item installer\output\Soban-Setup-x64.exe test-builds\Soban-Setup-x64.exe -Force
 
           @"
-          # BDFR Sentinel Test Builds
+          # Soban Test Builds
 
           Latest Windows x64 test package:
 
-          - `BDFR-Sentinel-Setup-x64.exe` — standalone Windows installer
-          - `BDFR-Sentinel-Windows-x64.zip` — portable/test package
+          - `Soban-Setup-x64.exe` — standalone Windows installer
+          - `Soban-Windows-x64.zip` — portable/test package
           - Installer includes GUI, CLI, protection service, definitions, Start Menu integration and Windows uninstaller.
           - Generated automatically after successful build, protection tests, installer install test and uninstall test.
 

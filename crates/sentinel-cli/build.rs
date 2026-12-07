@@ -7,15 +7,15 @@ fn main() {
             let mut resource = winresource::WindowsResource::new();
             resource
                 .set_icon("../../assets/sentinel.ico")
-                .set("ProductName", "BDFR Sentinel")
+                .set("ProductName", "Soban")
                 .set("CompanyName", "BDFR")
-                .set("FileDescription", "BDFR Sentinel Command Line Scanner")
+                .set("FileDescription", "Soban Command Line Scanner")
                 .set("OriginalFilename", "bdfr-sentinel.exe")
                 .set("LegalCopyright", "Copyright (c) BDFR");
 
             resource
                 .compile()
-                .expect("failed to compile BDFR Sentinel Windows resources");
+                .expect("failed to compile Soban Windows resources");
         }
     }
 }

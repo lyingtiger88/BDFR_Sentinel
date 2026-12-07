@@ -362,7 +362,7 @@ fn focus_existing_instance() {
     }
 
     const SW_RESTORE: i32 = 9;
-    let title: Vec<u16> = OsStr::new("BDFR Sentinel")
+    let title: Vec<u16> = OsStr::new("Soban")
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
@@ -426,14 +426,14 @@ fn main() -> eframe::Result<()> {
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("BDFR Sentinel")
+            .with_title("Soban")
             .with_inner_size([1240.0, 800.0])
             .with_min_inner_size([980.0, 640.0]),
         ..Default::default()
     };
 
     eframe::run_native(
-        "BDFR Sentinel",
+        "Soban",
         options,
         Box::new(|cc| Ok(Box::new(SentinelApp::new(&cc.egui_ctx)))),
     )
@@ -855,7 +855,7 @@ impl SentinelApp {
 
     fn import_skin(&mut self) {
         let Some(path) = rfd::FileDialog::new()
-            .add_filter("BDFR Sentinel Skin", &["json"])
+            .add_filter("Soban Skin", &["json"])
             .pick_file()
         else {
             return;
@@ -1399,7 +1399,7 @@ impl SentinelApp {
         };
 
         let mut body = String::new();
-        body.push_str("BDFR Sentinel Scan Report\n");
+        body.push_str("Soban Scan Report\n");
         body.push_str("=========================\n\n");
         body.push_str(&format!("Target: {}\n", summary.target));
         body.push_str(&format!(
@@ -1511,7 +1511,7 @@ impl SentinelApp {
                     .color(ui.visuals().hyperlink_color),
             );
             ui.vertical(|ui| {
-                ui.label(egui::RichText::new("BDFR Sentinel").size(19.0).strong());
+                ui.label(egui::RichText::new("Soban").size(19.0).strong());
                 ui.label(
                     egui::RichText::new("Endpoint Security")
                         .size(12.0)
@@ -1536,7 +1536,7 @@ impl SentinelApp {
                     .color(ui.visuals().weak_text_color()),
             );
             ui.label(
-                egui::RichText::new("BDFR Sentinel • Endpoint Security")
+                egui::RichText::new("Soban • Endpoint Security")
                     .size(11.0)
                     .color(ui.visuals().weak_text_color()),
             );
@@ -3011,11 +3011,11 @@ impl SentinelApp {
         page_header(
             ui,
             Page::About,
-            "About BDFR Sentinel",
+            "About Soban",
             "A modular Windows endpoint-security platform built around low-overhead, layered protection.",
         );
 
-        settings_card(ui, "BDFR Sentinel", |ui| {
+        settings_card(ui, "Soban", |ui| {
             ui.horizontal(|ui| {
                 ui.label(
                     egui::RichText::new("◉")
@@ -3023,7 +3023,7 @@ impl SentinelApp {
                         .color(ui.visuals().hyperlink_color),
                 );
                 ui.vertical(|ui| {
-                    ui.label(egui::RichText::new("BDFR Sentinel").size(26.0).strong());
+                    ui.label(egui::RichText::new("Soban").size(26.0).strong());
                     ui.label(
                         egui::RichText::new("Endpoint Security Platform")
                             .size(15.0)
@@ -3098,7 +3098,7 @@ impl SentinelApp {
             ui.label("Publisher: BDFR");
             ui.label("License: GPL-2.0");
             ui.hyperlink_to(
-                "Open BDFR Sentinel repository",
+                "Open Soban repository",
                 "https://github.com/lyingtiger88/BDFR_Sentinel",
             );
             ui.label(
@@ -3582,7 +3582,7 @@ fn resource_card(
                     );
                     ui.add_space(6.0);
                     ui.label(
-                        egui::RichText::new("Live system + BDFR Sentinel usage")
+                        egui::RichText::new("Live system + Soban usage")
                             .size(11.0)
                             .color(ui.visuals().weak_text_color()),
                     );
@@ -3808,7 +3808,7 @@ fn scan_and_send(
             if auto_quarantine && malicious {
                 if let Some(store) = quarantine {
                     if let Err(err) =
-                        store.quarantine_file(path, "malware detected by BDFR Sentinel GUI")
+                        store.quarantine_file(path, "malware detected by Soban GUI")
                     {
                         let _ = tx.send(WorkerMessage::Error(format!(
                             "Quarantine failed for {}: {err}",
