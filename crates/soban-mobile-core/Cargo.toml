@@ -3,13 +3,15 @@ name = "soban-mobile-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-
+[lib]
+crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 yara = ["dep:sentinel-yara"]
-
 [dependencies]
 anyhow.workspace = true
+jni.workspace = true
+serde_json.workspace = true
 sentinel-core = { path = "../sentinel-core" }
 sentinel-pe = { path = "../sentinel-pe" }
 sentinel-definitions = { path = "../sentinel-definitions" }

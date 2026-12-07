@@ -1,5 +1,5 @@
-# Soban Mobile (Android first)
+# Soban Android
 
-The shared Rust scanner supports authorized document buffers without requiring unrestricted filesystem access. The mobile core currently registers hash definitions and PE analysis and uses the existing archive scanner and detection policy. No Android app or APK is provided yet.
+Initial Android application shell (Kotlin + Jetpack Compose) and Rust JNI bridge. The app uses Android's Storage Access Framework to scan user-selected files and does not request broad storage access. ARM64 is the initial target.
 
-Next: Android Storage Access Framework integration, JNI bridge, signed definition distribution, APK/DEX-specific detection, background scheduling permitted by Android, and ARM64 build/testing. YARA-X is an optional dependency pending Android compatibility validation and integration. Windows-only drivers, WFP, ETW and AMSI cannot be ported directly. Do not claim device-wide protection from a document scan. No root or permission bypass is required or supported.
+Important: scanning is intentionally disabled until a trusted ClamAV HDB/HSB definitions bundle is installed. No definitions are bundled yet, so the current preview must report that signatures are missing rather than claim a clean result. This is on-demand scanning only; no device-wide real-time protection is claimed. Next engineering gates: authenticated/signed definition updates, YARA-X Android compatibility and integration, APK/DEX-specific static analysis, background scheduling, quarantine backed by Android app-private storage, and device testing.
